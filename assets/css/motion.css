@@ -1,0 +1,139 @@
+/* =====================================================================
+   TBAgri – capa de movimiento e interacción
+   Adaptada de las reglas de "Taste Skill" (github.com/Leonxlnx/taste-skill,
+   licencia MIT, references/motion.md y moments/): tres capas y nada más.
+     1. Entrada del hero, una vez al cargar (~1.1 s).
+     2. Dos momentos asignados (página larga): "word-highlight" en la
+        declaración de introducción y "picture-develops" (film) en la foto
+        de digitalización.
+     3. Capa de hover / press / focus en botones, enlaces y flechas.
+   Nada aparece ni se desplaza con el scroll fuera de esos dos momentos.
+   Solo se animan transform, scale, opacity, filter y colores.
+   ===================================================================== */
+
+:root {
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-ease: cubic-bezier(.2, .8, .2, 1);
+  --m-ease-enter: cubic-bezier(.22, 1, .36, 1);
+  --ink: #111;
+}
+
+/* ---------- 3. Hover, press y focus ---------- */
+
+/* Botón principal: el relleno avanza 14 % hacia la tinta y sube 1 px; al pulsar baja 1 px y escala .985 */
+html:not([data-motion="off"]) :is(.btn, .float-contact, .arrow-btn, .carousel-arrow) {
+  transition: background-color var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease),
+              border-color var(--m-out) var(--m-ease), transform var(--m-out) var(--m-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-motion="off"]) .btn:hover { background: color-mix(in oklab, var(--green) 86%, var(--ink)); }
+  html:not([data-motion="off"]) .float-contact:hover { background: color-mix(in oklab, var(--navy) 86%, var(--ink)); }
+  html:not([data-motion="off"]) .arrow-btn:hover { background: var(--green); color: #fff; }
+  html:not([data-motion="off"]) .carousel-arrow:hover { color: var(--green-dark); }
+  html:not([data-motion="off"]) :is(.btn, .float-contact, .arrow-btn, .carousel-arrow):hover {
+    transform: translateY(-1px);
+    transition-duration: var(--m-in);
+  }
+}
+html:not([data-motion="off"]) :is(.btn, .float-contact, .arrow-btn, .carousel-arrow):active {
+  transform: translateY(1px) scale(.985);
+  transition-duration: var(--m-press);
+}
+/* Flecha en el límite del carrusel: queda en reposo */
+:is(.arrow-btn, .carousel-arrow)[aria-disabled="true"] { opacity: .35; cursor: default; pointer-events: none; }
+
+/* Enlaces de menú y pie: palabra desnuda en reposo; al pasar se oscurece y se dibuja una línea de 1 px, 4 px debajo */
+.main-nav a, .footer-links a, .contact-list a { position: relative; }
+.main-nav a::after, .footer-links a::after, .contact-list a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor;
+  transform: scaleX(0); transform-origin: right center;
+  transition: transform var(--m-out) var(--m-ease);
+}
+html:not([data-motion="off"]) .main-nav a { transition: color var(--m-out) var(--m-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .main-nav a:hover { color: var(--green-dark); }
+  :is(.main-nav, .footer-links, .contact-list) a:hover::after {
+    transform: scaleX(1); transform-origin: left center; transition-duration: var(--m-in);
+  }
+}
+:is(.main-nav, .footer-links, .contact-list) a:focus-visible::after { transform: scaleX(1); }
+
+/* Redes sociales y acordeón: solo cambia el color */
+.social a { transition: opacity var(--m-out) var(--m-ease); }
+.acc summary { transition: color var(--m-out) var(--m-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .social a:hover { opacity: .75; }
+  .acc summary:hover { color: var(--green-dark); }
+}
+
+/* Focus: anillo de 2 px en el color de acción, 2 px fuera del control, sin transición */
+:is(a, button, summary):focus-visible {
+  outline: 2px solid var(--green-dark);
+  outline-offset: 2px;
+  transition: none;
+}
+.site-footer :is(a, button):focus-visible, .float-contact:focus-visible { outline-color: #fff; }
+
+/* ---------- 1. Entrada del hero (una vez) ---------- */
+
+/* Solo las palabras esperan, y solo hasta que motion.js toma el control o pasa la marca de 700 ms */
+html.m-enter:not(.m-enter-done, [data-motion="off"]) .hero[data-enter]:not(.is-entering, .is-entered) :is(h1, .hero-sub) { opacity: 0; }
+html.m-enter.m-enter-done:not([data-motion="off"]) .hero[data-enter]:not(.is-entering, .is-entered) :is(h1, .hero-sub) {
+  animation: m-fade-in 400ms var(--m-ease-enter) both;
+}
+@keyframes m-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.hero[data-enter] .hero-frame { overflow: clip; }
+html.m-enter:not([data-motion="off"]) .hero[data-enter] .hero-bg {
+  transition: scale 1100ms var(--m-ease-enter);
+}
+html.m-enter:not(.m-enter-done, [data-motion="off"]) .hero[data-enter]:not(.is-entering, .is-entered) .hero-bg { scale: 1.05; }
+
+.hero[data-enter] .m-w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.hero[data-enter] .m-w__in { display: inline-block; }
+.hero.is-entering .m-w__in { transform: translateY(110%); animation: m-rise 700ms var(--m-ease-enter) forwards; animation-delay: var(--d, 0ms); }
+.hero.is-entering .hero-sub { opacity: 0; animation: m-fade-up 520ms var(--m-ease-enter) forwards; animation-delay: var(--d, 0ms); }
+@keyframes m-rise { to { transform: translateY(0); } }
+@keyframes m-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 2a. Momento: la declaración se ilumina (word-highlight) ---------- */
+
+/* En reposo cada palabra queda a media tinta (legible) y pasa a tinta al cruzar el centro de la pantalla;
+   las palabras en <strong> pasan al verde de acento. Sin script todo queda en tinta. */
+.mo-wh .mo-w { color: color-mix(in oklab, var(--navy) 45%, #fff); transition: color 160ms ease; }
+.mo-wh .mo-w.is-on { color: var(--navy); }
+.mo-wh strong { font-weight: inherit; }
+.mo-wh strong .mo-w.is-on { color: var(--green-dark); }
+[data-moment="word-highlight"] strong { font-weight: inherit; }
+
+/* ---------- 2b. Momento: la foto se revela (picture-develops, look film) ---------- */
+
+[data-moment="picture-develops"] { position: relative; overflow: hidden; isolation: isolate; }
+[data-moment="picture-develops"] > img { display: block; width: 100%; height: auto; }
+.mo-pd.is-armed > img { filter: grayscale(1) contrast(.55) brightness(1.32); transform: scale(1.06); }
+.mo-pd.is-developing > img { animation: m-develop 1600ms var(--m-ease-enter) forwards; }
+.mo-pd.is-done > img { filter: none; transform: none; }
+@keyframes m-develop {
+  0%   { filter: grayscale(1) contrast(.55) brightness(1.32); transform: scale(1.06); }
+  45%  { filter: grayscale(.85) contrast(1.05) brightness(1.08); }
+  100% { filter: none; transform: none; }
+}
+
+/* ---------- Movimiento reducido e impresión: todo en reposo, nada oculto ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.m-enter .hero[data-enter] :is(h1, .hero-sub) { opacity: 1 !important; animation: none !important; }
+  .hero[data-enter] .hero-bg { scale: 1 !important; transition: none !important; }
+  .hero .m-w__in { transform: none !important; animation: none !important; }
+  :is(.btn, .float-contact, .arrow-btn, .carousel-arrow) { transform: none !important; }
+  :is(.main-nav, .footer-links, .contact-list) a::after { transition: none; }
+  .mo-wh .mo-w, .mo-wh .mo-w.is-on { color: var(--navy); transition: none; }
+  .mo-wh strong .mo-w { color: var(--green-dark); }
+  .mo-pd > img { filter: none !important; transform: none !important; animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+@media print {
+  .hero :is(h1, .hero-sub) { opacity: 1 !important; }
+  .mo-pd > img { filter: none !important; transform: none !important; }
+}
