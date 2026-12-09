@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-motion>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles.css?v=2">
+  <link rel="stylesheet" href="assets/css/motion.css?v=2">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700)</script>
 </head>
 <body>
 
@@ -39,7 +41,7 @@
 <main>
 
   <!-- HERO -->
-  <section class="hero" id="inicio">
+  <section class="hero" id="inicio" data-enter>
     <div class="hero-frame">
       <img class="hero-bg" src="assets/img/hero.webp" alt="Productor sosteniendo espigas de arroz en un campo arrocero, rodeado de imágenes de maquinaria, semillas e insumos" width="1848" height="982">
       <div class="hero-text">
@@ -53,7 +55,7 @@
   <section class="intro" id="introduccion">
     <div class="intro-card">
       <div class="intro-top">
-        <h2 class="intro-title">TBAgri es un socio estratégico en el desarrollo del sector arrocero cubano</h2>
+        <h2 class="intro-title" data-moment="word-highlight">TBAgri es un socio estratégico en el desarrollo del <strong>sector arrocero cubano</strong></h2>
         <div class="intro-text">
           <p>Participa directamente en la producción y ofrece soluciones integrales para toda la cadena de valor del arroz.</p>
           <p>Acompaña a entidades estatales, cooperativas y productores con tecnología, insumos, mecanización y servicios técnicos para aumentar la productividad, reducir costos y avanzar hacia una agricultura sostenible y una mayor soberanía alimentaria.</p>
@@ -230,7 +232,7 @@
             <article class="dcard"><img src="assets/img/icon-dig-4.png" alt="" width="106" height="106"><h4>Los datos digitales permiten</h4><p>Monitorear zonas productivas, gestionar insumos, coordinar maquinaria, controlar avance de campaña y reportar con transparencia.</p></article>
           </div>
         </div>
-        <img class="digital-photo" src="assets/img/digital-agricultor.webp" alt="Productor con gorra TBAgri consultando su teléfono en un campo de arroz" loading="lazy" width="988" height="1191">
+        <figure class="digital-photo" data-moment="picture-develops"><img src="assets/img/digital-agricultor.webp" alt="Productor con gorra TBAgri consultando su teléfono en un campo de arroz" loading="lazy" width="988" height="1191"></figure>
       </div>
     </div>
   </section>
@@ -295,6 +297,7 @@
   Contáctenos
 </a>
 
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js?v=2" defer></script>
+<script src="assets/js/motion.js?v=2" defer></script>
 </body>
 </html>
